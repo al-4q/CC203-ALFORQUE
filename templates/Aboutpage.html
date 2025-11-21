@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Aboutpage.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>📚 Library Management System</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            {% if 'username' in session %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('loginpage') }}">Log In</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="banner">
+        <h1>About Library Management System</h1>
+        <p>Organize, Manage, and Automate Your Library</p>
+    </div>
+    
+    <div class="about-section">
+        <h2>Our Mission</h2>
+        <p>A Library Management System is designed to help organize, manage, and automate all the activities inside a library such as tracking books, managing borrowers, recording loans and returns, and monitoring available copies. It replaces the manual paper-based system with a computerized one that's faster, more accurate, and easier to maintain.</p>
+        <p>Our platform demonstrates how technology can transform traditional library operations. We're committed to helping librarians work more efficiently and provide better service to students and borrowers.</p>
+    </div>
+
+    <div class="benefits-section">
+        <h2>Key Benefits</h2>
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <h3>📖 Easy Book Tracking</h3>
+                <p>Track all your books, their availability, and loan status with just a few clicks. Know exactly which books are available and which are on loan.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>⚡ Faster Transactions</h3>
+                <p>Loan and return books instantly. No more manual paper logs - everything is automated and saved automatically!</p>
+            </div>
+            <div class="benefit-card">
+                <h3>✅ Less Human Error</h3>
+                <p>Automated tracking reduces mistakes and ensures accurate record-keeping. No more lost or misplaced records.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>🗂️ Better Organization</h3>
+                <p>Organize books by category, track borrowers, and manage loans efficiently. Everything is organized and searchable.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>🔒 Data Security and Backup</h3>
+                <p>Your library data is securely stored and backed up automatically. Never lose important information again.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>⏱️ Time-Saving</h3>
+                <p>Save hours of manual work. Complete transactions in seconds instead of minutes. Focus on what matters most.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>📊 Report Generation</h3>
+                <p>Generate comprehensive reports on loans, returns, overdue books, and popular titles with ease.</p>
+            </div>
+            <div class="benefit-card">
+                <h3>👥 Borrower Management</h3>
+                <p>Easily manage student information, track their loan history, and monitor active loans per borrower.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="values-section">
+        <h2>How It Transforms Library Operations</h2>
+        <div class="values">
+            <div class="value-item">
+                <h3>Before: Manual Paper System</h3>
+                <p>A librarian uses paper logs to record who borrowed what book. This process is time-consuming, error-prone, and difficult to search or analyze.</p>
+            </div>
+            <div class="value-item">
+                <h3>Now: Automated Digital System</h3>
+                <p>With your system, they just click a student's name and the book title — and everything is saved automatically. Fast, accurate, and efficient!</p>
+            </div>
+            <div class="value-item">
+                <h3>Key Features</h3>
+                <p>Track books, manage borrowers, record loans and returns, monitor available copies, generate reports, and much more - all in one place!</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="contact-section">
+        <h2>Get Started Today</h2>
+        <p>Ready to transform your library operations? Join libraries that are already managing their collections efficiently with our Library Management System.</p>
+        <a href="{{ url_for('registerpage') }}" class="btn-primary">Create Free Account</a>
+    </div>
+    
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Library Management System. All rights reserved.</p>
+            <p>Empowering libraries to manage books, borrowers, and loans efficiently through technology.</p>
+        </div>
+    </div>
+</body>
+</html>

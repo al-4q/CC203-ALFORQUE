@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Dashboard.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>📚 Library Management System</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="welcome-section">
+            <h1>Welcome back, {{ username }}! 👋</h1>
+            <p class="motivational-text">Manage your library efficiently with just a few clicks.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📖</div>
+                <div class="stat-content">
+                    <h3>{{ total_books }}</h3>
+                    <p>Total Books</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3>{{ total_borrowers }}</h3>
+                    <p>Total Borrowers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <h3>{{ active_loans }}</h3>
+                    <p>Active Loans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <h3>{{ available_books }}</h3>
+                    <p>Available Books</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <h3>{{ overdue_count }}</h3>
+                    <p>Overdue Loans</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Book Form -->
+        <div class="card">
+            <h2>➕ Add New Book</h2>
+            <form action="{{ url_for('create_book') }}" method="POST" class="habit-form">
+                <div class="form-row">
+                    <input type="text" name="title" placeholder="Book Title" required>
+                    <input type="text" name="author" placeholder="Author Name" required>
+                </div>
+                <div class="form-row">
+                    <input type="text" name="isbn" placeholder="ISBN (optional)">
+                    <select name="category" required>
+                        <option value="General">General</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="History">History</option>
+                        <option value="Literature">Literature</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Education">Education</option>
+                    </select>
+                    <input type="number" name="total_copies" placeholder="Total Copies" value="1" min="1" required>
+                </div>
+                <div class="form-row">
+                    <textarea name="description" placeholder="Description (optional)" rows="2"></textarea>
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn-primary">Add Book</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Create Borrower Form -->
+        <div class="card">
+            <h2>➕ Add New Borrower (Student)</h2>
+            <form action="{{ url_for('create_borrower') }}" method="POST" class="habit-form">
+                <div class="form-row">
+                    <input type="text" name="student_id" placeholder="Student ID" required>
+                    <input type="text" name="name" placeholder="Full Name" required>
+                </div>
+                <div class="form-row">
+                    <input type="email" name="email" placeholder="Email (optional)">
+                    <input type="text" name="phone" placeholder="Phone (optional)">
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn-primary">Add Borrower</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Create Loan Form -->
+        <div class="card">
+            <h2>📤 Loan a Book</h2>
+            <form action="{{ url_for('create_loan') }}" method="POST" class="habit-form">
+                <div class="form-row">
+                    <select name="book_id" required>
+                        <option value="">Select a Book</option>
+                        {% for book in recent_books %}
+                            {% if book.is_available() %}
+                            <option value="{{ book.id }}">{{ book.title }} by {{ book.author }} (Available: {{ book.available_copies }})</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <select name="borrower_id" required>
+                        <option value="">Select a Borrower</option>
+                        {% for borrower in all_borrowers %}
+                            <option value="{{ borrower.id }}">{{ borrower.name }} (ID: {{ borrower.student_id }})</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="due_days" placeholder="Days until due" value="14" min="1" required>
+                </div>
+                <div class="form-row">
+                    <button type="submit" class="btn-primary">Loan Book</button>
+                </div>
+            </form>
+            <p style="margin-top: 10px; color: #666; font-size: 14px;">💡 Tip: Just click a student's name and the book title — everything is saved automatically!</p>
+        </div>
+
+        <!-- Books List -->
+        <div class="card">
+            <h2>📚 Books in Library</h2>
+            {% if recent_books %}
+            <div class="habits-grid">
+                {% for book in recent_books %}
+                <div class="habit-card" style="border-left: 4px solid #1a5f7a;">
+                    <div class="habit-header">
+                        <h3>{{ book.title }}</h3>
+                        <span class="habit-category">{{ book.category }}</span>
+                    </div>
+                    <p class="habit-description"><strong>Author:</strong> {{ book.author }}</p>
+                    {% if book.isbn %}
+                    <p class="habit-description"><strong>ISBN:</strong> {{ book.isbn }}</p>
+                    {% endif %}
+                    {% if book.description %}
+                    <p class="habit-description">{{ book.description }}</p>
+                    {% endif %}
+                    <div class="habit-stats">
+                        <span class="stat-badge">📖 Total: {{ book.total_copies }}</span>
+                        <span class="stat-badge">✅ Available: {{ book.available_copies }}</span>
+                        <span class="stat-badge">📋 Loaned: {{ book.get_loaned_count() }}</span>
+                    </div>
+                    <div class="habit-actions">
+                        {% if book.is_available() %}
+                        <span class="btn-completed" style="background: #4CAF50;">Available</span>
+                        {% else %}
+                        <span class="btn-completed" style="background: #f44336;">All Loaned</span>
+                        {% endif %}
+                        <button class="btn-edit" onclick="toggleEditForm({{ book.id }})">✏️ Edit</button>
+                        <form action="{{ url_for('delete_book', book_id=book.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this book?');">
+                            <button type="submit" class="btn-delete">🗑️ Delete</button>
+                        </form>
+                    </div>
+                    <!-- Edit Form (Hidden by default) -->
+                    <div id="edit-form-{{ book.id }}" class="edit-form" style="display: none;">
+                        <form action="{{ url_for('edit_book', book_id=book.id) }}" method="POST">
+                            <input type="text" name="title" value="{{ book.title }}" placeholder="Book Title" required>
+                            <input type="text" name="author" value="{{ book.author }}" placeholder="Author" required>
+                            <input type="text" name="isbn" value="{{ book.isbn or '' }}" placeholder="ISBN">
+                            <select name="category">
+                                <option value="General" {% if book.category == 'General' %}selected{% endif %}>General</option>
+                                <option value="Fiction" {% if book.category == 'Fiction' %}selected{% endif %}>Fiction</option>
+                                <option value="Non-Fiction" {% if book.category == 'Non-Fiction' %}selected{% endif %}>Non-Fiction</option>
+                                <option value="Science" {% if book.category == 'Science' %}selected{% endif %}>Science</option>
+                                <option value="History" {% if book.category == 'History' %}selected{% endif %}>History</option>
+                                <option value="Literature" {% if book.category == 'Literature' %}selected{% endif %}>Literature</option>
+                                <option value="Technology" {% if book.category == 'Technology' %}selected{% endif %}>Technology</option>
+                                <option value="Education" {% if book.category == 'Education' %}selected{% endif %}>Education</option>
+                            </select>
+                            <input type="number" name="total_copies" value="{{ book.total_copies }}" min="1" required>
+                            <textarea name="description" placeholder="Description">{{ book.description or '' }}</textarea>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-primary">Save</button>
+                                <button type="button" class="btn-secondary" onclick="toggleEditForm({{ book.id }})">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="empty-state">No books in the library yet. Add your first book above! 📚</p>
+            {% endif %}
+        </div>
+
+        <!-- Active Loans -->
+        {% if recent_loans %}
+        <div class="card">
+            <h2>📋 Recent Loan Activity</h2>
+            <div class="activity-list">
+                {% for loan in recent_loans %}
+                <div class="activity-item">
+                    <span class="activity-icon">{% if loan.return_date %}✅{% else %}📤{% endif %}</span>
+                    <div class="activity-content">
+                        <strong>{{ loan.book.title }}</strong>
+                        <span class="activity-date">
+                            {% if loan.return_date %}
+                                Returned on {{ loan.return_date.strftime('%B %d, %Y') }}
+                            {% else %}
+                                Loaned to {{ loan.borrower.name }} (Due: {{ loan.due_date.strftime('%B %d, %Y') }})
+                                {% if loan.is_overdue() %}
+                                    <span style="color: #f44336; font-weight: bold;">⚠️ OVERDUE ({{ loan.get_days_overdue() }} days)</span>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if not loan.return_date %}
+                    <form action="{{ url_for('return_loan', loan_id=loan.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn-complete">Return Book</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Change Password -->
+        <div class="card">
+            <h2>Account Settings</h2>
+            <form action="{{ url_for('change_password') }}" method="POST" class="settings-form">
+                <h3>Change Password</h3>
+                <input type="password" name="current_password" placeholder="Current Password" required>
+                <input type="password" name="new_password" placeholder="New Password" required>
+                <button type="submit" class="btn-primary">Update Password</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Library Management System. All rights reserved.</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleEditForm(bookId) {
+            const form = document.getElementById('edit-form-' + bookId);
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+            } else {
+                form.style.display = 'none';
+            }
+        }
+
+    </script>
+</body>
+</html>

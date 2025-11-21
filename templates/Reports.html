@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Library Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Dashboard.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>📚 Library Management System</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('reports') }}">Reports</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="welcome-section">
+            <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+            <h1>Library Reports & Statistics 📊</h1>
+            <p class="motivational-text">Comprehensive insights into your library operations</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📖</div>
+                <div class="stat-content">
+                    <h3>{{ total_books }}</h3>
+                    <p>Total Books</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3>{{ total_borrowers }}</h3>
+                    <p>Total Borrowers</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <h3>{{ total_loans }}</h3>
+                    <p>Total Loans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📤</div>
+                <div class="stat-content">
+                    <h3>{{ active_loans }}</h3>
+                    <p>Active Loans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <h3>{{ returned_loans }}</h3>
+                    <p>Returned Loans</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-content">
+                    <h3>{{ overdue_count }}</h3>
+                    <p>Overdue Loans</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue Loans -->
+        {% if overdue_loans %}
+        <div class="card">
+            <h2>⚠️ Overdue Loans</h2>
+            <div class="activity-list">
+                {% for loan in overdue_loans %}
+                <div class="activity-item" style="border-left: 4px solid #f44336;">
+                    <span class="activity-icon">⚠️</span>
+                    <div class="activity-content">
+                        <strong>{{ loan.book.title }}</strong>
+                        <span class="activity-date">
+                            Borrowed by: {{ loan.borrower.name }} (ID: {{ loan.borrower.student_id }})<br>
+                            Due Date: {{ loan.due_date.strftime('%B %d, %Y') }}<br>
+                            <span style="color: #f44336; font-weight: bold;">Overdue by {{ loan.get_days_overdue() }} days</span>
+                        </span>
+                    </div>
+                    <form action="{{ url_for('return_loan', loan_id=loan.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn-complete">Return Book</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Most Borrowed Books -->
+        {% if most_borrowed %}
+        <div class="card">
+            <h2>📚 Most Borrowed Books</h2>
+            <div class="activity-list">
+                {% for book, loan_count in most_borrowed %}
+                <div class="activity-item">
+                    <span class="activity-icon">📖</span>
+                    <div class="activity-content">
+                        <strong>{{ book.title }}</strong>
+                        <span class="activity-date">
+                            Author: {{ book.author }}<br>
+                            Total Loans: <strong>{{ loan_count }}</strong>
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Recent Loan Activity -->
+        {% if recent_loans %}
+        <div class="card">
+            <h2>📋 Recent Loan Activity</h2>
+            <div class="activity-list">
+                {% for loan in recent_loans %}
+                <div class="activity-item">
+                    <span class="activity-icon">{% if loan.return_date %}✅{% else %}📤{% endif %}</span>
+                    <div class="activity-content">
+                        <strong>{{ loan.book.title }}</strong>
+                        <span class="activity-date">
+                            Borrower: {{ loan.borrower.name }} (ID: {{ loan.borrower.student_id }})<br>
+                            Loan Date: {{ loan.loan_date.strftime('%B %d, %Y') }}<br>
+                            Due Date: {{ loan.due_date.strftime('%B %d, %Y') }}<br>
+                            {% if loan.return_date %}
+                                Return Date: {{ loan.return_date.strftime('%B %d, %Y') }}
+                            {% else %}
+                                Status: <strong>Active</strong>
+                                {% if loan.is_overdue() %}
+                                    <span style="color: #f44336;">⚠️ OVERDUE</span>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if not loan.return_date %}
+                    <form action="{{ url_for('return_loan', loan_id=loan.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn-complete">Return Book</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Library Management System. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
+

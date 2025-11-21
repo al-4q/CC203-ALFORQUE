@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System - Organize, Manage, and Automate Your Library</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Homepage.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>📚 Library Management System</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('loginpage') }}">Log In</a>
+        </div>
+    </div>
+    
+    <div class="banner">
+        <h1>Library Management System</h1>
+        <p class="banner-subtitle">Organize, manage, and automate all activities inside your library</p>
+        <a href="{{ url_for('registerpage') }}" class="btn btn-primary">Get Started Free</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}" style="max-width:800px;margin:20px auto;padding:12px 16px;border-radius:8px;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="features-section">
+        <h2>Why Choose Library Management System?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📖</div>
+                <h3>Easy Book Tracking</h3>
+                <p>Track all your books, their availability, and loan status with just a few clicks.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Faster Transactions</h3>
+                <p>Loan and return books instantly. No more manual paper logs - everything is automated!</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✅</div>
+                <h3>Less Human Error</h3>
+                <p>Automated tracking reduces mistakes and ensures accurate record-keeping.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🗂️</div>
+                <h3>Better Organization</h3>
+                <p>Organize books by category, track borrowers, and manage loans efficiently.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Data Security and Backup</h3>
+                <p>Your library data is securely stored and backed up automatically.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⏱️</div>
+                <h3>Time-Saving</h3>
+                <p>Save hours of manual work. Complete transactions in seconds instead of minutes.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="benefits-section">
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Add Books</h3>
+                <p>Add books to your library catalog with details like title, author, ISBN, and category.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Register Borrowers</h3>
+                <p>Add students or borrowers to the system with their student ID and contact information.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Loan & Return</h3>
+                <p>Click a student's name and the book title — everything is saved automatically. No paper logs needed!</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Generate Reports</h3>
+                <p>View statistics, track overdue books, and generate reports with ease.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="features-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-top: 0;">
+        <h2 style="color: white;">Before vs. Now</h2>
+        <div class="features-grid">
+            <div class="feature-card" style="background: rgba(255, 255, 255, 0.1); color: white;">
+                <div class="feature-icon">📝</div>
+                <h3>Before: Paper Logs</h3>
+                <p>A librarian uses paper logs to record who borrowed what book. Manual entry, easy to lose, hard to search.</p>
+            </div>
+            <div class="feature-card" style="background: rgba(255, 255, 255, 0.1); color: white;">
+                <div class="feature-icon">💻</div>
+                <h3>Now: Automated System</h3>
+                <p>With your system, they just click a student's name and the book title — and everything is saved automatically!</p>
+            </div>
+        </div>
+    </div>
+   
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Library Management System. All rights reserved.</p>
+            <div class="office">
+                <h3>About</h3>
+                <p>Empowering libraries to manage books, borrowers, and loans efficiently through technology.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
